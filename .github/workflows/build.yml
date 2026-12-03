@@ -1,103 +1,191 @@
 name: Build SEPEHR APK
+
 on:
   workflow_dispatch:
   push:
     paths:
       - '.github/workflows/build.yml'
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/setup-java@v4
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Create Android project
+
+      - name: Create SEPEHR project
         run: |
           mkdir -p app/src/main/java/com/sepehr/game
           mkdir -p app/src/main/res/drawable
+
           cat > settings.gradle <<'EOF'
-          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
           rootProject.name = 'SEPEHR'
           include ':app'
           EOF
+
           cat > build.gradle <<'EOF'
-          plugins { id 'com.android.application' version '8.7.3' apply false }
+          plugins {
+              id 'com.android.application' version '8.7.3' apply false
+          }
           EOF
+
           cat > app/build.gradle <<'EOF'
-          plugins { id 'com.android.application' }
+          plugins {
+              id 'com.android.application'
+          }
+
           android {
               namespace 'com.sepehr.game'
               compileSdk 35
+
               defaultConfig {
                   applicationId 'com.sepehr.game'
                   minSdk 23
                   targetSdk 35
                   versionCode 7
-                  versionName '0.0.6-web'
+                  versionName '0.0.6'
               }
           }
           EOF
+
           cat > app/src/main/res/drawable/sepehr.xml <<'EOF'
-          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-            <path android:fillColor="#071529" android:pathData="M0,0H108V108H0Z"/>
-            <path android:fillColor="#102B4C" android:pathData="M0,27L54,0L108,27V81L54,108L0,81Z"/>
-            <path android:strokeColor="#246CA5" android:strokeWidth="1" android:pathData="M12,31L54,9L96,31V77L54,99L12,77Z"/>
-            <path android:strokeColor="#154A78" android:strokeWidth="2" android:pathData="M5,63L19,54L14,43L29,32M103,39L89,48L95,59L78,73M13,94L26,82L25,72M96,13L82,26L83,38"/>
-            <path android:fillColor="#071225" android:strokeColor="#1D83D1" android:strokeWidth="5" android:pathData="M54,14L87,28L82,61Q78,79 54,95Q30,79 26,61L21,28Z"/>
-            <path android:fillColor="#154F8D" android:strokeColor="#78DFFF" android:strokeWidth="2" android:pathData="M54,18L82,31L77,60Q73,77 54,88Q35,77 31,60L26,31Z"/>
-            <path android:fillColor="#10305D" android:pathData="M54,20L79,32L74,60Q70,75 54,85Z"/>
-            <path android:fillColor="#2CB5FF" android:strokeColor="#2CB5FF" android:strokeWidth="5" android:strokeLineJoin="round" android:pathData="M60,26L36,57H52L45,81L73,43H57Z"/>
-            <path android:fillColor="#E6FCFF" android:pathData="M60,26L36,57H52L45,81L73,43H57Z"/>
-            <path android:strokeColor="#9EEBFF" android:strokeWidth="1.5" android:pathData="M23,46L16,40L19,33L11,30M83,62L91,67L88,74L98,80M70,19L75,13L84,13M31,83L26,90L18,91"/>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+
+              <path
+                  android:fillColor="#071529"
+                  android:pathData="M0,0H108V108H0Z"/>
+
+              <path
+                  android:fillColor="#102B4C"
+                  android:pathData="M0,27L54,0L108,27V81L54,108L0,81Z"/>
+
+              <path
+                  android:fillColor="#071225"
+                  android:strokeColor="#1D83D1"
+                  android:strokeWidth="5"
+                  android:pathData="M54,14L87,28L82,61Q78,79 54,95Q30,79 26,61L21,28Z"/>
+
+              <path
+                  android:fillColor="#154F8D"
+                  android:strokeColor="#78DFFF"
+                  android:strokeWidth="2"
+                  android:pathData="M54,18L82,31L77,60Q73,77 54,88Q35,77 31,60L26,31Z"/>
+
+              <path
+                  android:fillColor="#E6FCFF"
+                  android:strokeColor="#2CB5FF"
+                  android:strokeWidth="3"
+                  android:pathData="M60,26L36,57H52L45,81L73,43H57Z"/>
+
+              <path
+                  android:strokeColor="#9EEBFF"
+                  android:strokeWidth="1.5"
+                  android:pathData="M23,46L16,40L19,33L11,30M83,62L91,67L88,74L98,80M70,19L75,13H84M31,83L26,90H18"/>
+
           </vector>
           EOF
+
           cat > app/src/main/java/com/sepehr/game/MainActivity.java <<'EOF'
           package com.sepehr.game;
+
           import android.app.Activity;
           import android.os.Bundle;
           import android.content.Intent;
           import android.net.Uri;
           import android.widget.Toast;
+
           public class MainActivity extends Activity {
-              @Override public void onCreate(Bundle state) {
+              @Override
+              public void onCreate(Bundle state) {
                   super.onCreate(state);
+
                   try {
-                      startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://sepehrir.mohammadig002.chatgpt.site/")));
+                      Intent intent = new Intent(
+                          Intent.ACTION_VIEW,
+                          Uri.parse("https://sepehrir.mohammadig002.chatgpt.site/")
+                      );
+                      startActivity(intent);
                   } catch (Exception e) {
-                      Toast.makeText(this, "Please install a browser.", Toast.LENGTH_LONG).show();
+                      Toast.makeText(
+                          this,
+                          "Please install a browser",
+                          Toast.LENGTH_LONG
+                      ).show();
                   }
+
                   finish();
               }
           }
           EOF
+
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-            <application android:label="SEPEHR" android:icon="@drawable/sepehr" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="false">
-              <activity android:name=".MainActivity" android:exported="true">
-                <intent-filter>
-                  <action android:name="android.intent.action.MAIN"/>
-                  <category android:name="android.intent.category.LAUNCHER"/>
-                </intent-filter>
-              </activity>
-            </application>
+
+              <application
+                  android:label="SEPEHR"
+                  android:icon="@drawable/sepehr"
+                  android:theme="@android:style/Theme.Material.NoActionBar"
+                  android:allowBackup="false">
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
+
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+
+                  </activity>
+              </application>
           </manifest>
           EOF
-      - name: Install Android SDK
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+
       - name: Build APK
         run: gradle --no-daemon assembleDebug
+
       - name: Verify APK
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
           cp app/build/outputs/apk/debug/app-debug.apk SEPEHR-test.apk
-      - uses: actions/upload-artifact@v4
+
+      - name: Upload SEPEHR APK
+        uses: actions/upload-artifact@v4
         with:
           name: SEPEHR-test-APK
           path: SEPEHR-test.apk
